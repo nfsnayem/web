@@ -2,11 +2,12 @@
 import Layout from '../../layouts/Layout.astro';
 import QuotePage from '../../components/ui/QuotePage';
 
+export const prerender = true;
+
 const title = 'Get a Translation Quote (৳650 Certified · ৳250 Standard) | legaldocs.bd';
 const description =
   'Upload your documents for Certified Translation (from ৳650/page) or Standard Translation (from ৳250/page) with lawyer notarization and e-Apostille options—receive a formal BDT quote within 15 minutes.';
-const initialTranslationType =
-  new URL(Astro.request.url).searchParams.get('type') === 'standard' ? 'standard' : 'certified';
+const initialTranslationType = 'certified';
 ---
 
 <Layout

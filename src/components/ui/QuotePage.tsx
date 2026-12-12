@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useRef, useState, type SubmitEvent } from 'react';
+import React, { useEffect, useMemo, useRef, useState, type SubmitEvent } from 'react';
 import {
   ArrowLeftRight,
   ArrowRight,
@@ -90,6 +90,15 @@ export default function QuotePage({
   const [translationType, setTranslationType] = useState<TranslationType>(initialTranslationType);
   const [sourceLanguage, setSourceLanguage] = useState('Bengali (Bangla)');
   const [targetLanguage, setTargetLanguage] = useState('English');
+
+  useEffect(() => {
+    const requestedType = new URLSearchParams(window.location.search).get('type');
+    if (requestedType === 'standard') {
+      setTranslationType('standard');
+    } else if (requestedType === 'certified') {
+      setTranslationType('certified');
+    }
+  }, []);
 
   const [uploadedFiles, setUploadedFiles] = useState<UploadedDocument[]>([]);
   const [isDragging, setIsDragging] = useState(false);
