@@ -1,0 +1,147 @@
+---
+import { ArrowRight, Check } from 'lucide-react';
+---
+
+<!-- 2. Core Services & Pricing -->
+        <section id="services" aria-labelledby="services-heading" class="w-full py-16 sm:py-20">
+          <div class="w-full">
+            <div class="max-w-[560px] mx-auto text-center">
+              <p class="text-sm font-medium text-[#2e6eb5]">Our Services</p>
+              <h2
+                id="services-heading"
+                class="mt-2 text-4xl leading-[1.15] tracking-[-0.02em] font-medium text-[#1a1a1a] font-display text-balance"
+              >
+                High-quality translations.
+                <br />
+                Fast, reliable results.
+              </h2>
+              <p class="mt-5 text-base leading-[1.6] text-[#5e5e58]">
+                We provide certified and standard document translations in 65+ languages for official,
+                embassy, business, and personal use.
+              </p>
+            </div>
+
+            <!-- 2 Primary High-Contrast Service Cards -->
+            <div class="mt-14 sm:mt-16 grid grid-cols-1 md:grid-cols-2 gap-5">
+              <!-- Certified Translation -->
+              <article class="rounded-2xl bg-gradient-to-br from-[#1b2024] to-[#2c312f] text-white p-7 sm:p-8 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-start justify-between gap-4">
+                    <h3 class="text-2xl font-medium tracking-[-0.015em] font-display">
+                      Certified Translation
+                    </h3>
+                    <div class="text-right shrink-0">
+                      <div class="text-3xl font-semibold leading-none tabular-nums">
+                        ৳650
+                      </div>
+                      <div class="mt-1 text-sm text-[#c2c6c2]">per page</div>
+                    </div>
+                  </div>
+                  <p class="mt-3 text-base leading-[1.6] text-[#d4d7d4]">
+                    Word-for-word document translation with signed certification letter and Notary Public attestation for official use.
+                  </p>
+
+                  <div class="mt-6 flex flex-wrap items-center gap-2.5">
+                    <a
+                      href="/quote?type=certified"
+                      class="rounded-full bg-white hover:bg-[#f2f2ee] px-5 py-2.5 text-sm font-medium text-[#1a1a1a] transition-colors whitespace-nowrap shrink-0"
+                    >
+                      Start your order
+                    </a>
+                    <a
+                      href="/quote?type=certified"
+                      class="rounded-full bg-white/10 hover:bg-white/15 px-5 py-2.5 text-sm font-medium text-white transition-colors whitespace-nowrap shrink-0"
+                    >
+                      Get a quote
+                    </a>
+                  </div>
+                </div>
+
+                <ul class="mt-8 pt-6 border-t border-white/12 space-y-2.5 text-sm text-[#e6e8e6]">
+                  <li class="flex items-start gap-2.5">
+                    <Check aria-hidden="true" className="w-4 h-4 text-[#8ec0f2] shrink-0 mt-0.5" strokeWidth={2.5} />
+                    <span>Certified, signed, and stamped by a lawyer</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <Check aria-hidden="true" className="w-4 h-4 text-[#8ec0f2] shrink-0 mt-0.5" strokeWidth={2.5} />
+                    <span>Accepted by universities, embassies, and authorities</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <Check aria-hidden="true" className="w-4 h-4 text-[#8ec0f2] shrink-0 mt-0.5" strokeWidth={2.5} />
+                    <span>Digital copy in 24 hours; printed copy by courier on request</span>
+                  </li>
+                </ul>
+              </article>
+
+              <!-- Standard Translation -->
+              <article class="rounded-2xl bg-gradient-to-br from-[#41473e] to-[#52574d] text-white p-7 sm:p-8 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-start justify-between gap-4">
+                    <h3 class="text-2xl font-medium tracking-[-0.015em] font-display">
+                      Standard Translation
+                    </h3>
+                    <div class="text-right shrink-0">
+                      <div class="text-3xl font-semibold leading-none tabular-nums">
+                        ৳250
+                      </div>
+                      <div class="mt-1 text-sm text-[#d0d3cc]">per page</div>
+                    </div>
+                  </div>
+                  <p class="mt-3 text-base leading-[1.6] text-[#dfe2dc]">
+                    Get interpretive document translation delivered in an editable format, ideal for business, research, or personal use.
+                  </p>
+
+                  <div class="mt-6 flex flex-wrap items-center gap-2.5">
+                    <a
+                      href="/quote?type=standard"
+                      class="rounded-full bg-white hover:bg-[#f2f2ee] px-5 py-2.5 text-sm font-medium text-[#1a1a1a] transition-colors whitespace-nowrap shrink-0"
+                    >
+                      Start your order
+                    </a>
+                    <a
+                      href="/quote?type=standard"
+                      class="rounded-full bg-white/10 hover:bg-white/15 px-5 py-2.5 text-sm font-medium text-white transition-colors whitespace-nowrap shrink-0"
+                    >
+                      Get a quote
+                    </a>
+                  </div>
+                </div>
+
+                <ul class="mt-8 pt-6 border-t border-white/15 space-y-2.5 text-sm text-[#eceee9]">
+                  <li class="flex items-start gap-2.5">
+                    <Check aria-hidden="true" className="w-4 h-4 text-[#cfe2f7] shrink-0 mt-0.5" strokeWidth={2.5} />
+                    <span>Delivered in editable DOCX and clean PDF format</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <Check aria-hidden="true" className="w-4 h-4 text-[#cfe2f7] shrink-0 mt-0.5" strokeWidth={2.5} />
+                    <span>Includes terminology review and layout formatting</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <Check aria-hidden="true" className="w-4 h-4 text-[#cfe2f7] shrink-0 mt-0.5" strokeWidth={2.5} />
+                    <span>Digital copy in 24 hours; printed copy by courier on request</span>
+                  </li>
+                </ul>
+              </article>
+            </div>
+
+            <!-- Enterprise / Corporate Dark Banner -->
+            <article class="mt-5 rounded-2xl bg-[#0e1726] text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+              <div class="max-w-[540px]">
+                <h3 class="text-lg font-medium font-display">
+                  Translate multiple documents at once
+                </h3>
+                <p class="mt-1.5 text-sm leading-[1.6] text-[#b9c2d0]">
+                  Streamline multi-document translation, notarization, and e-Apostille services for
+                  individuals, agencies, and organizations across Bangladesh.
+                </p>
+              </div>
+              <a
+                href="/quote"
+                class="inline-flex items-center gap-2 text-sm font-medium text-white hover:text-[#8ec0f2] transition-colors whitespace-nowrap shrink-0"
+              >
+                <span>Request a custom quote</span>
+                <ArrowRight aria-hidden="true" className="w-4 h-4" />
+              </a>
+            </article>
+          </div>
+        </section>

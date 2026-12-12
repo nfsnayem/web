@@ -1,0 +1,102 @@
+---
+import Header from '../components/layout/Header';
+import Footer from '../components/layout/Footer';
+import ModalController from '../components/ui/ModalController';
+import { buildLegalServiceSchema, getSiteUrl } from '@/lib/seo';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  openGraphTitle?: string;
+  openGraphDescription?: string;
+  openGraphUrl?: string;
+  twitterTitle?: string;
+  twitterDescription?: string;
+  noindex?: boolean;
+}
+
+const {
+  title = 'legaldocs.bd — Certified Document Translation Services in Bangladesh',
+  description = 'Certified translation (৳650/page) and standard translation (৳250/page) in Bangladesh with lawyer notarization, e-Apostille assistance, and 24-hour digital delivery.',
+  canonical,
+  openGraphTitle = title,
+  openGraphDescription = description,
+  openGraphUrl,
+  twitterTitle = title,
+  twitterDescription = description,
+  noindex = false,
+} = Astro.props;
+
+const isQuotePage = Astro.url.pathname.startsWith('/quote');
+const siteUrl = getSiteUrl();
+const legalServiceSchema = buildLegalServiceSchema(siteUrl.origin);
+const canonicalUrl = canonical ? new URL(canonical, siteUrl).toString() : undefined;
+const openGraphPageUrl = openGraphUrl
+  ? new URL(openGraphUrl, siteUrl).toString()
+  : canonicalUrl ?? siteUrl.toString();
+const socialImage = new URL('/og-image.png', siteUrl).toString();
+---
+
+<!doctype html>
+<html
+  lang="en"
+  style="--font-dm-sans: 'Lausanne'; --font-jakarta: 'Lausanne'; --font-playfair: 'Lausanne';"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    {noindex && <meta name="robots" content="noindex, follow" />}
+
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="shortcut icon" href="/icon.svg" />
+
+    <meta property="og:title" content={openGraphTitle} />
+    <meta property="og:description" content={openGraphDescription} />
+    <meta property="og:url" content={openGraphPageUrl} />
+    <meta property="og:site_name" content="legaldocs.bd" />
+    <meta property="og:locale" content="en_BD" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={twitterTitle} />
+    <meta name="twitter:description" content={twitterDescription} />
+    <meta name="twitter:image" content={socialImage} />
+
+  </head>
+  <body
+    class="bg-[#f6f6f3] text-[#1a1a1a] font-sans antialiased selection:bg-[#2e6eb5]/15 selection:text-[#1d4f8a]"
+  >
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(legalServiceSchema).replace(/</g, '\\u003c')}
+    />
+    <div
+      class:list={[
+        'min-h-screen w-full flex flex-col overflow-x-clip text-[#1a1a1a]',
+        isQuotePage ? 'bg-[#f6f6f3]' : 'bg-white',
+      ]}
+    >
+      <Header client:load pathname={Astro.url.pathname} />
+
+      <main
+        class:list={[
+          'w-full h-fit flex-1 max-w-[1200px] mx-auto flex flex-col px-4 sm:px-5 lg:px-6',
+          isQuotePage ? 'pb-2' : '',
+        ]}
+      >
+        <slot />
+      </main>
+
+      <Footer client:load pathname={Astro.url.pathname} />
+      <ModalController client:load />
+    </div>
+  </body>
+</html>

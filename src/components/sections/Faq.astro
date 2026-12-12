@@ -1,0 +1,74 @@
+---
+import { ArrowRight } from 'lucide-react';
+import { FAQ_ITEMS } from '@/lib/faq-data';
+---
+
+<!-- 10. FAQ Section -->
+        <section id="faq" aria-labelledby="faq-heading" class="w-full py-16 sm:py-20">
+          <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-10 lg:gap-16 items-start">
+            <div class="max-w-[470.5px] px-3">
+              <h2
+                id="faq-heading"
+                class="text-4xl leading-[1.15] tracking-[-0.02em] font-medium text-[#1a1a1a] font-display text-balance"
+              >
+                Frequently Asked Questions
+              </h2>
+              <p class="mt-3 text-base leading-[1.6] text-[#5e5e58]">
+                Choose the right translation service and understand pricing, turnaround, acceptance,
+                and delivery.
+              </p>
+              <a
+                href="/quote"
+                class="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-[#2e6eb5] hover:text-[#1e4f8a] transition-colors"
+              >
+                <span>Get your free quote</span>
+                <ArrowRight aria-hidden="true" className="w-3.5 h-3.5" />
+              </a>
+            </div>
+
+            <div class="space-y-1.5">
+              {FAQ_ITEMS.map((item) => (
+                <details class="faq-item rounded-xl transition-colors duration-150 hover:bg-[#f2f2ea]">
+                  <summary class="list-none w-full p-[20px] flex items-center justify-between gap-[20px] text-left cursor-pointer text-lg font-normal leading-snug text-[#1a1a1a] [&::-webkit-details-marker]:hidden">
+                    <span>{item.question}</span>
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 16 16"
+                      class="faq-chevron w-4 h-4 text-[#6b6b65] shrink-0 transition-transform duration-200"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.75"
+                    >
+                      <path d="m3.5 6 4.5 4.5L12.5 6" />
+                    </svg>
+                  </summary>
+                  <div class="px-[20px] pb-[20px] pr-12 text-base leading-[1.65] text-[#5e5e58]">
+                    {item.answer}
+                  </div>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+<script>
+  document.querySelectorAll<HTMLDetailsElement>('.faq-item').forEach((item) => {
+    item.addEventListener('toggle', () => {
+      if (!item.open) return;
+      document.querySelectorAll<HTMLDetailsElement>('.faq-item').forEach((other) => {
+        if (other !== item) other.open = false;
+      });
+    });
+  });
+</script>
+
+<style>
+  .faq-item[open] {
+    background: #f2f2ea;
+  }
+
+  .faq-item[open] .faq-chevron {
+    transform: rotate(180deg);
+    color: #1a1a1a;
+  }
+</style>

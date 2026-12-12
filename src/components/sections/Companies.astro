@@ -1,0 +1,31 @@
+---
+const TRUSTED_COMPANIES = [
+  { src: '/assets/customers/unicef.webp', alt: 'UNICEF' },
+  { src: '/assets/customers/ymca.webp', alt: 'YMCA' },
+  { src: '/assets/customers/deel.webp', alt: 'Deel' },
+  { src: '/assets/customers/veterans-united-home-loans.webp', alt: 'Veterans United Home Loans' },
+  { src: '/assets/customers/education-first.webp', alt: 'EF Education First' },
+  { src: '/assets/customers/rm-sothebys.webp', alt: 'RM Sothebys' },
+  { src: '/assets/customers/yum-brands.webp', alt: 'Yum! Brands' },
+  { src: '/assets/customers/simple-citizen.webp', alt: 'SimpleCitizen' },
+];
+---
+
+<!-- 3. Trusted By Top Companies Strip -->
+        <section aria-labelledby="trusted-companies-heading" class="w-full py-12">
+          <h2 id="trusted-companies-heading" class="text-center text-base font-medium text-[#787872]">
+            Trusted by top companies
+          </h2>
+          <ul class="trust-icons-mask mt-7 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 items-center justify-items-center gap-x-8 gap-y-6">
+            {TRUSTED_COMPANIES.map((company) => (
+              <li class="flex items-center justify-center">
+                <img
+                  src={company.src}
+                  alt={company.alt}
+                  referrerpolicy="no-referrer"
+                  class="h-6 sm:h-7 w-auto max-w-[120px] object-contain opacity-65 hover:opacity-100 transition-opacity duration-200"
+                />
+              </li>
+            ))}
+          </ul>
+        </section>

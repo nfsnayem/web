@@ -1,0 +1,88 @@
+---
+import { Image } from 'astro:assets';
+import { Star } from 'lucide-react';
+import heroTranslatorImg from '@/assets/images/hero_translator_desk_1796896185052.jpg';
+import heroDocReviewImg from '@/assets/images/hero_document_review_1796896185277.jpg';
+import heroCitySkylineImg from '@/assets/images/hero_city_skyline_1796896183910.jpg';
+---
+
+<!-- 1. Hero Section -->
+      <section aria-labelledby="hero-heading" class="w-full pt-10 pb-12 sm:pt-14 sm:pb-16">
+          <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)] items-center gap-10 lg:gap-14">
+            <div>
+              <h1
+                id="hero-heading"
+                class="text-5xl leading-[1.08] tracking-[-0.025em] font-medium text-[#1a1a1a] font-display text-balance"
+              >
+                Certified{' '}
+                <span class="headline-gradient">document translation</span>{' '}
+                services in Bangladesh
+              </h1>
+              <p class="mt-5 max-w-[520px] text-base leading-[1.65] text-[#5e5e58]">
+                We provide certified document translation in 65+ languages and notarization by
+                government-registered lawyers, serving clients across Bangladesh. Ideal for study
+                abroad, visa and immigration, employment, and legal or business use. Accurate,
+                confidential, and on time.
+              </p>
+
+              <div class="mt-7 flex flex-wrap items-center gap-3">
+                <a
+                  href="/quote"
+                  class="rounded-full bg-[#2e6eb5] hover:bg-[#255b99] px-6 py-3 text-sm font-medium text-white transition-colors whitespace-nowrap shrink-0"
+                >
+                  Get a quote
+                </a>
+                <a
+                  href="#services"
+                  class="rounded-full border border-[#dcdcd6] bg-white hover:bg-[#fafaf8] px-6 py-3 text-sm font-medium text-[#1a1a1a] transition-colors whitespace-nowrap shrink-0"
+                >
+                  Learn more
+                </a>
+              </div>
+
+              <div class="mt-6 flex items-center gap-2.5 text-sm text-[#5e5e58]">
+                <div class="flex items-center gap-0.5 text-[#eab308]" aria-label="4.9 out of 5 stars">
+                  {Array.from({ length: 5 }).map(() => (
+                    <Star aria-hidden="true" className="w-3.5 h-3.5 fill-current" />
+                  ))}
+                </div>
+                <span class="font-semibold text-[#1a1a1a] tabular-nums">4.9</span>
+                <span aria-hidden="true" class="text-[#b8b8b0]">
+                  |
+                </span>
+                <span class="tabular-nums">2,400+ Verified Orders</span>
+              </div>
+            </div>
+
+            <!-- 3-Photo Editorial Collage -->
+            <div class="grid grid-cols-2 grid-rows-2 gap-3.5 h-[340px] sm:h-[420px]">
+              <div class="relative row-span-2 rounded-2xl overflow-hidden bg-[#f6f6f3]">
+                <Image
+                  src={heroTranslatorImg}
+                  alt="Professional translator reviewing legal documents at a sunlit desk"
+                  referrerpolicy="no-referrer"
+                  sizes="(max-width: 1024px) 50vw, 280px"
+                  class="absolute inset-0 w-full h-full object-cover"
+                 loading="eager" fetchpriority="high"/>
+              </div>
+              <div class="relative rounded-2xl overflow-hidden bg-[#f6f6f3]">
+                <Image
+                  src={heroDocReviewImg}
+                  alt="Printed legal documents reviewed beside a laptop"
+                  referrerpolicy="no-referrer"
+                  sizes="(max-width: 1024px) 50vw, 280px"
+                  class="absolute inset-0 w-full h-full object-cover"
+                 loading="eager" fetchpriority="high"/>
+              </div>
+              <div class="relative rounded-2xl overflow-hidden bg-[#f6f6f3]">
+                <Image
+                  src={heroCitySkylineImg}
+                  alt="Modern international business district skyline"
+                  referrerpolicy="no-referrer"
+                  sizes="(max-width: 1024px) 50vw, 280px"
+                  class="absolute inset-0 w-full h-full object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        </section>

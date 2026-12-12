@@ -1,16 +1,44 @@
 ---
+import Layout from '../layouts/Layout.astro';
+import HeroSection from '../components/sections/HeroSection.astro';
+import Services from '../components/sections/Services.astro';
+import Companies from '../components/sections/Companies.astro';
+import Features from '../components/sections/Features.astro';
+import Industries from '../components/sections/Industries.astro';
+import Workflow from '../components/sections/Workflow.astro';
+import Reviews from '../components/sections/Reviews.astro';
+import Faq from '../components/sections/Faq.astro';
+import { FAQ_ITEMS } from '@/lib/faq-data';
+import { buildFaqPageSchema } from '@/lib/seo';
+
+export const prerender = true;
+
+const title = 'legaldocs.bd — Certified & Standard Document Translation in Bangladesh';
+const description =
+  'Certified Translation from ৳650/page and Standard Translation from ৳250/page across 65+ languages in Bangladesh, with lawyer notarization, e-Apostille assistance, and 24-hour digital delivery.';
+const faqSchema = buildFaqPageSchema(FAQ_ITEMS);
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Layout
+  title={title}
+  description={description}
+  canonical="/"
+  openGraphTitle={title}
+  openGraphDescription={description}
+  openGraphUrl="/"
+  twitterTitle={title}
+  twitterDescription={description}
+>
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify(faqSchema).replace(/</g, '\\u003c')}
+  />
+  <HeroSection />
+  <Services />
+  <Companies />
+  <Features />
+  <Industries />
+  <Workflow />
+  <Reviews />
+  <Faq />
+</Layout>

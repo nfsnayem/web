@@ -1,0 +1,127 @@
+---
+import { Image } from 'astro:assets';
+import { ArrowRight } from 'lucide-react';
+import usecaseVisaImg from '@/assets/images/usecase_visa_passport_1796896184706.jpg';
+import usecaseStudyImg from '@/assets/images/usecase_university_study_1796896184681.jpg';
+import usecaseLegalImg from '@/assets/images/usecase_legal_contract_1796896185440.jpg';
+import heroDocReviewImg from '@/assets/images/hero_document_review_1796896185277.jpg';
+import heroCitySkylineImg from '@/assets/images/hero_city_skyline_1796896183910.jpg';
+
+const USE_CASES = [
+  {
+    title: 'Visa & Immigration',
+    subtitle: 'NID, birth certificates, police clearance, and embassy files',
+    image: usecaseVisaImg,
+    alt: 'Passport and visa application documents arranged on a warm oak desk',
+    bentoClass: 'sm:col-span-2 lg:col-span-5 lg:row-span-2 min-h-[260px] lg:min-h-[436px]',
+    sizes: '(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 480px',
+    featured: true,
+  },
+  {
+    title: 'Study Abroad',
+    subtitle: 'SSC, HSC, and university academic transcripts',
+    image: usecaseStudyImg,
+    alt: 'University transcripts and diploma folder prepared for international admissions',
+    bentoClass: 'lg:col-span-4 min-h-[210px]',
+    sizes: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px',
+    featured: false,
+  },
+  {
+    title: 'Legal & Court Filings',
+    subtitle: 'Deeds, affidavits, and power of attorney',
+    image: usecaseLegalImg,
+    alt: 'Notarized legal contract and fountain pen on a clean desk',
+    bentoClass: 'lg:col-span-3 min-h-[210px]',
+    sizes: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 290px',
+    featured: false,
+  },
+  {
+    title: 'Business & Corporate',
+    subtitle: 'Trade licenses, MOUs, and board resolutions',
+    image: heroDocReviewImg,
+    alt: 'Business agreements and laptop reviewed in bright daylight',
+    bentoClass: 'lg:col-span-3 min-h-[210px]',
+    sizes: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 290px',
+    featured: false,
+  },
+  {
+    title: 'Global Relocation',
+    subtitle: 'Work permits, marriage records, and bank statements',
+    image: heroCitySkylineImg,
+    alt: 'Modern international financial district skyline under clear sky',
+    bentoClass: 'lg:col-span-4 min-h-[210px]',
+    sizes: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px',
+    featured: false,
+  },
+];
+---
+
+<!-- 6. Use Cases -->
+        <section id="use-cases" aria-labelledby="use-cases-heading" class="w-full py-12 sm:py-16">
+          <div class="max-w-[520px] mx-auto text-center">
+            <h2
+              id="use-cases-heading"
+              class="text-4xl leading-[1.15] tracking-[-0.02em] font-medium text-[#1a1a1a] font-display text-balance"
+            >
+              Translation <span class="headline-gradient">services for every</span> use case
+            </h2>
+            <p class="mt-4 text-base leading-[1.6] text-[#5e5e58]">
+              Get accurate translations for immigration, education, legal, and personal use, with
+              digital turnaround starting within 24 hours.
+            </p>
+            <a
+              href="/quote"
+              class="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-[#2e6eb5] hover:text-[#1e4f8a] transition-colors"
+            >
+              <span>Request a personalized quote</span>
+              <ArrowRight aria-hidden="true" className="w-3.5 h-3.5" />
+            </a>
+          </div>
+
+          <div class="mt-14 sm:mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
+            {USE_CASES.map((item) => (
+              <article
+                class={`group relative rounded-2xl overflow-hidden bg-[#1a1a1a] ${item.bentoClass}`}
+              >
+                <a href="/quote" class="block relative w-full h-full">
+                  <Image
+                    src={item.image}
+                    alt={item.alt}
+                    referrerpolicy="no-referrer"
+                    sizes={item.sizes}
+                    class="absolute inset-0 w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+                  />
+                  <div
+                    aria-hidden="true"
+                    class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent"
+                  />
+                  <div class="absolute inset-x-0 bottom-0 p-5 flex items-end justify-between gap-3">
+                    <div>
+                      <h3
+                        class={`font-medium text-white font-display ${
+                          item.featured ? 'text-xl sm:text-2xl' : 'text-sm'
+                        }`}
+                      >
+                        {item.title}
+                      </h3>
+                      <p class="mt-1 text-sm leading-snug text-white/80 line-clamp-2">
+                        {item.subtitle}
+                      </p>
+                    </div>
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="w-4 h-4 text-white/80 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-white"
+                    />
+                  </div>
+                </a>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <!-- 7. Bold Statement -->
+        <section aria-label="Service promise" class="w-full py-16 sm:py-20 text-center">
+          <p class="inline-block text-4xl sm:text-5xl leading-[1.1] tracking-[-0.03em] font-medium font-display headline-gradient">
+            Fast. Accurate. Reliable.
+          </p>
+        </section>
