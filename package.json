@@ -9,7 +9,6 @@
   "scripts": {
     "dev": "astro dev",
     "build": "cf build",
-    "postinstall": "npm run build",
     "start": "cf dev",
     "preview": "cf build && cf dev",
     "deploy": "cf deploy",
