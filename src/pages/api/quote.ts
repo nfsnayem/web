@@ -259,9 +259,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
       },
     });
   } catch (error) {
-    console.error('Quote submission error:', error instanceof Error ? error.message : error);
+    const message = error instanceof Error ? error.message : String(error);
+    console.error('Quote submission error:', message);
     return Response.json(
-      { error: 'Unable to submit your quote right now. Please try again.' },
+      { error: `Unable to submit quote: ${message}` },
       { status: 500 }
     );
   }};
