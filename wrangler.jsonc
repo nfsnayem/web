@@ -1,0 +1,10 @@
+{
+  "name": "legaldocsbd",
+  "compatibility_date": "2026-12-12",
+  "main": "./dist/_worker.js/index.js",
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist"
+  },
+  "compatibility_flags": ["nodejs_als"]
+}
