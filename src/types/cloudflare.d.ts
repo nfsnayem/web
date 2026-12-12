@@ -11,3 +11,10 @@ declare namespace App {
     };
   }
 }
+
+declare module 'cloudflare:workers' {
+  export const env: {
+    RECIPIENT_EMAIL?: string;
+    RESEND_API_KEY?: string;
+  };
+}
