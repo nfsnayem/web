@@ -43,7 +43,7 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
 
 export const POST: APIRoute = async ({ request, locals }) => {
   try {
-    const env = locals.runtime.env as {
+    const env = (locals.runtime?.env ?? {}) as {
       RECIPIENT_EMAIL?: string;
       RESEND_API_KEY?: string;
     };
