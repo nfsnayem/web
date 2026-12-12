@@ -8,11 +8,12 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
-    "start": "wrangler dev",
-    "preview": "npm run build && wrangler dev",
-    "deploy": "npm run build && wrangler deploy",
-    "cf-typegen": "astro sync",
+    "build": "cf build",
+    "postinstall": "npm run build",
+    "start": "cf dev",
+    "preview": "cf build && cf dev",
+    "deploy": "cf deploy",
+    "cf-typegen": "cf build",
     "check": "astro check",
     "lint": "eslint .",
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\""

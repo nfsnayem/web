@@ -1,10 +1,16 @@
 {
   "name": "legaldocsbd",
   "compatibility_date": "2026-12-12",
-  "main": "./dist/_worker.js/index.js",
+  "compatibility_flags": ["nodejs_als"],
+  "main": "./.cloudflare/output/v1/workers/default/bundle/entry.mjs",
   "assets": {
     "binding": "ASSETS",
-    "directory": "./dist"
+    "directory": "./.cloudflare/output/v1/workers/default/assets",
+    "not_found_handling": "404-page"
   },
-  "compatibility_flags": ["nodejs_als"]
+  "kv_namespaces": [
+    {
+      "binding": "SESSION"
+    }
+  ]
 }
