@@ -1,6 +1,5 @@
 ﻿import type { APIRoute } from 'astro';
 import { isValidPhoneNumber } from 'libphonenumber-js';
-import { env as workerEnv } from 'cloudflare:workers';
 
 export const prerender = false;
 import { buildQuoteEmailContent, type QuoteEmailAttachmentSummary } from '@/lib/email-template';
@@ -44,17 +43,10 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
 
 export const POST: APIRoute = async ({ request, locals }) => {
   try {
-    const runtimeEnv = locals.runtime?.env as {
+    const env = (locals.runtime?.env ?? {}) as {
       RECIPIENT_EMAIL?: string;
       RESEND_API_KEY?: string;
     };
-    const env = runtimeEnv?.RECIPIENT_EMAIL !== undefined ||
-      runtimeEnv?.RESEND_API_KEY !== undefined
-      ? runtimeEnv
-      : workerEnv as {
-          RECIPIENT_EMAIL?: string;
-          RESEND_API_KEY?: string;
-        };
     const formData = await request.formData();
 
     const translationType = getStringField(formData, 'translationType', 20);
@@ -270,7 +262,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const message = error instanceof Error ? error.message : String(error);
     console.error('Quote submission error:', message);
     return Response.json(
-      { error: 'Unable to submit your quote right now. Please try again.' },
+      { error: message || 'Unable to submit your quote right now. Please try again.' },
       { status: 500 }
     );
   }};
