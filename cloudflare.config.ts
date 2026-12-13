@@ -1,10 +1,10 @@
-import { defineConfig } from 'cf/config';
+import { defineConfig } from '@cloudflare/config';
 
 export default defineConfig({
   worker: {
     name: 'legaldocsbd',
-    compatibilityDate: '2026-12-12',
-    compatibilityFlags: ['nodejs_als'],
+    compatibilityDate: '2026-12-13',
+    compatibilityFlags: ['nodejs_compat'],
     assets: {
       notFoundHandling: '404-page',
     },

@@ -105,7 +105,10 @@ export const POST: APIRoute = async ({ request }) => {
       }
     }
 
-    const resendApiKey = env.RESEND_API_KEY?.trim();
+    const localEnv = (import.meta as ImportMeta & {
+      env: Record<string, string | undefined>;
+    }).env;
+    const resendApiKey = env.RESEND_API_KEY?.trim() || localEnv.RESEND_API_KEY?.trim();
     if (!resendApiKey) {
       console.error('Quote email service is not configured.');
       return Response.json(
@@ -114,7 +117,10 @@ export const POST: APIRoute = async ({ request }) => {
       );
     }
 
-    const recipientEmail = (env.RECIPIENT_EMAIL?.trim() || 'hello@legaldocs.bd');
+    const recipientEmail =
+      env.RECIPIENT_EMAIL?.trim() ||
+      localEnv.RECIPIENT_EMAIL?.trim() ||
+      'hello@legaldocs.bd';
     if (!EMAIL_REGEX.test(recipientEmail)) {
       console.error('Quote recipient email configuration is invalid.');
       return Response.json(
