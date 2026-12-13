@@ -1,15 +1,16 @@
-﻿import type { APIRoute } from 'astro';
+import type { APIRoute } from 'astro';
+import { env } from 'cloudflare:workers';
 import { isValidPhoneNumber } from 'libphonenumber-js';
+import { Resend } from 'resend';
+import { buildQuoteEmailContent, type QuoteEmailAttachmentSummary } from '@/lib/email-template';
 
 export const prerender = false;
-import { buildQuoteEmailContent, type QuoteEmailAttachmentSummary } from '@/lib/email-template';
 
 const MAX_FILES = 10;
 const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
 const MAX_EMAIL_ATTACHMENT_TOTAL_BYTES = 20 * 1024 * 1024;
+const REQUEST_BODY_LIMIT = 110 * 1024 * 1024;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-type DeliveryChannelStatus = 'sent' | 'not_configured' | 'failed';
 
 function stripHeaderBreaks(input: string): string {
   return input.replace(/[\r\n]+/g, ' ').trim();
@@ -41,13 +42,17 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
   return btoa(binary);
 }
 
-export const POST: APIRoute = async ({ request, locals }) => {
+export const POST: APIRoute = async ({ request }) => {
   try {
-    const env = (locals.runtime?.env ?? {}) as {
-      RECIPIENT_EMAIL?: string;
-      RESEND_API_KEY?: string;
-    };
+    const contentLength = Number(request.headers.get('content-length') || 0);
+    if (contentLength > REQUEST_BODY_LIMIT) {
+      return Response.json({ error: 'Request payload is too large.' }, { status: 413 });
+    }
+
     const formData = await request.formData();
+    if (getStringField(formData, 'website', 200)) {
+      return Response.json({ error: 'Invalid request.' }, { status: 400 });
+    }
 
     const translationType = getStringField(formData, 'translationType', 20);
     const sourceLanguage = getStringField(formData, 'sourceLanguage', 100);
@@ -55,7 +60,6 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const notarization =
       translationType === 'certified' || getBooleanField(formData, 'notarization');
     const eApostille = getBooleanField(formData, 'eApostille');
-    // Digital Copy is always required for both Certified and Standard translation
     const digitalCopy = true;
     const printedCopy = getBooleanField(formData, 'printedCopy');
 
@@ -63,7 +67,6 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const deliveryDistrict = getStringField(formData, 'deliveryDistrict', 100);
     const deliveryUpazila = getStringField(formData, 'deliveryUpazila', 100);
     const deliveryStreet = getStringField(formData, 'deliveryStreet', 300);
-
     const specialNotes = getStringField(formData, 'specialNotes', 10000);
     const fullName = stripHeaderBreaks(getStringField(formData, 'fullName', 150));
     const phone = stripHeaderBreaks(getStringField(formData, 'phone', 40));
@@ -73,19 +76,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
       return Response.json({ error: 'Invalid translation type.' }, { status: 400 });
     }
     if (!sourceLanguage || !targetLanguage) {
-      return Response.json(
-        { error: 'Source and target languages are required.' },
-        { status: 400 }
-      );
+      return Response.json({ error: 'Source and target languages are required.' }, { status: 400 });
     }
-    if (
-      printedCopy &&
-      (!deliveryDivision || !deliveryDistrict || !deliveryUpazila || !deliveryStreet)
-    ) {
-      return Response.json(
-        { error: 'Please complete the full Bangladesh delivery address.' },
-        { status: 400 }
-      );
+    if (printedCopy && (!deliveryDivision || !deliveryDistrict || !deliveryUpazila || !deliveryStreet)) {
+      return Response.json({ error: 'Please complete the full Bangladesh delivery address.' }, { status: 400 });
     }
     if (!fullName) {
       return Response.json({ error: 'Name is required.' }, { status: 400 });
@@ -102,25 +96,29 @@ export const POST: APIRoute = async ({ request, locals }) => {
       .filter((entry): entry is File => entry instanceof File && entry.size > 0);
 
     if (uploadedEntries.length > MAX_FILES) {
-      return Response.json(
-        { error: `Maximum ${MAX_FILES} files per quote request.` },
-        { status: 400 }
-      );
+      return Response.json({ error: 'Maximum 10 files per quote request.' }, { status: 400 });
     }
 
     for (const file of uploadedEntries) {
       if (file.size > MAX_UPLOAD_BYTES) {
-        return Response.json(
-          { error: `File "${file.name}" exceeds the 100 MB limit.` },
-          { status: 400 }
-        );
+        return Response.json({ error: 'One uploaded file exceeds the 100 MB limit.' }, { status: 413 });
       }
+    }
+
+    const resendApiKey = env.RESEND_API_KEY?.trim();
+    if (!resendApiKey) {
+      console.error('Quote email service is not configured.');
+      return Response.json({ error: 'Unable to submit your quote right now.' }, { status: 500 });
+    }
+
+    const recipientEmail = (env.RECIPIENT_EMAIL?.trim() || 'hello@legaldocs.bd');
+    if (!EMAIL_REGEX.test(recipientEmail)) {
+      console.error('Quote recipient email configuration is invalid.');
+      return Response.json({ error: 'Unable to submit your quote right now.' }, { status: 500 });
     }
 
     const randomNum = Math.floor(10000 + Math.random() * 89999);
     const quoteId = `QT-${randomNum}`;
-    const recipientEmail = (env.RECIPIENT_EMAIL || 'hello@legaldocs.bd').trim();
-
     const addOns = [
       ...(notarization ? ['Notarization'] : []),
       ...(eApostille ? ['E-Apostille'] : []),
@@ -130,7 +128,6 @@ export const POST: APIRoute = async ({ request, locals }) => {
       ...(printedCopy ? ['Printed Copy'] : []),
     ];
 
-    // Prepare attachments within email size budget (20 MB total)
     const emailAttachments: { filename: string; content: string }[] = [];
     const fileSummaries: QuoteEmailAttachmentSummary[] = [];
     let attachedBytes = 0;
@@ -138,10 +135,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
     for (const file of uploadedEntries) {
       const fitsInEmail = attachedBytes + file.size <= MAX_EMAIL_ATTACHMENT_TOTAL_BYTES;
       if (fitsInEmail) {
-        const base64Content = arrayBufferToBase64(await file.arrayBuffer());
         emailAttachments.push({
           filename: stripHeaderBreaks(file.name) || 'document',
-          content: base64Content,
+          content: arrayBufferToBase64(await file.arrayBuffer()),
         });
         attachedBytes += file.size;
       }
@@ -176,93 +172,45 @@ export const POST: APIRoute = async ({ request, locals }) => {
       specialNotes,
     });
 
-    // Send quote email via Resend using RECIPIENT_EMAIL and RESEND_API_KEY
-    let emailStatus: DeliveryChannelStatus = 'not_configured';
-    let emailError: string | undefined;
-    const resendApiKey = env.RESEND_API_KEY?.trim();
+    const resend = new Resend(resendApiKey);
+    const { data, error } = await resend.emails.send({
+      from: 'LegalDocs.bd <noreply@legaldocs.bd>',
+      to: [recipientEmail],
+      replyTo: email,
+      subject,
+      text,
+      html,
+      attachments: emailAttachments,
+    });
 
-    const sendViaResend = async (from: string) => {
-      const payloadBody: Record<string, unknown> = {
-        from,
-        to: [recipientEmail],
-        reply_to: email,
-        subject,
-        text,
-        html,
-      };
-      if (emailAttachments.length > 0) {
-        payloadBody.attachments = emailAttachments;
+    if (error) {
+      console.error('Quote email rejected:', error.name, error.message);
+      if (error.name === 'validation_error') {
+        return Response.json({ error: 'The quote email request was invalid.' }, { status: 422 });
       }
-
-      const res = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${resendApiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payloadBody),
-      });
-
-      if (res.ok) {
-        return { ok: true as const };
+      if (error.name === 'rate_limit_exceeded') {
+        return Response.json({ error: 'Email service is temporarily unavailable.' }, { status: 502 });
       }
+      return Response.json({ error: 'Unable to deliver the quote email.' }, { status: 502 });
+    }
 
-      let message = `Resend returned HTTP ${res.status}`;
-      try {
-        const errJson = (await res.json()) as { message?: string; name?: string };
-        if (errJson?.message) {
-          message = errJson.message;
-        }
-      } catch {
-        // Ignore JSON parse errors on non-JSON error responses
-      }
-      return { ok: false as const, status: res.status, message };
-    };
-
-    if (resendApiKey) {
-      try {
-        const primaryFrom = `legaldocs.bd <${recipientEmail}>`;
-        let result = await sendViaResend(primaryFrom);
-
-        // If the custom domain isn't verified in Resend yet, retry with Resend's sandbox sender
-        if (!result.ok && (result.status === 403 || result.status === 422)) {
-          const fallbackResult = await sendViaResend('legaldocs.bd <onboarding@resend.dev>');
-          if (fallbackResult.ok) {
-            result = fallbackResult;
-          } else {
-            emailError = `${result.message} (Fallback sender also rejected: ${fallbackResult.message})`;
-          }
-        } else if (!result.ok) {
-          emailError = result.message;
-        }
-
-        if (result.ok) {
-          emailStatus = 'sent';
-          emailError = undefined;
-        } else {
-          emailStatus = 'failed';
-          console.error('Quote email failed via Resend:', result.status, emailError || result.message);
-        }
-      } catch (err) {
-        emailStatus = 'failed';
-        emailError = err instanceof Error ? err.message : 'Unexpected Resend request error';
-        console.error('Quote email exception via Resend:', emailError);
-      }
+    if (!data?.id) {
+      console.error('Quote email service returned no message identifier.');
+      return Response.json({ error: 'Unable to deliver the quote email.' }, { status: 502 });
     }
 
     return Response.json({
       quoteId,
       recipientEmail,
       delivery: {
-        email: emailStatus,
-        emailError,
+        email: 'sent',
       },
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    console.error('Quote submission error:', message);
+    console.error('Quote submission failed:', error instanceof Error ? error.name : 'UnknownError');
     return Response.json(
-      { error: message || 'Unable to submit your quote right now. Please try again.' },
+      { error: 'Unable to submit your quote right now.' },
       { status: 500 }
     );
-  }};
+  }
+};
