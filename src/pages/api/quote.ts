@@ -42,12 +42,19 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
   return btoa(binary);
 }
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, locals }) => {
   try {
-    const env = workerEnv as {
+    const runtimeEnv = locals.runtime?.env as {
       RECIPIENT_EMAIL?: string;
       RESEND_API_KEY?: string;
     };
+    const env = runtimeEnv?.RECIPIENT_EMAIL !== undefined ||
+      runtimeEnv?.RESEND_API_KEY !== undefined
+      ? runtimeEnv
+      : workerEnv as {
+          RECIPIENT_EMAIL?: string;
+          RESEND_API_KEY?: string;
+        };
     const formData = await request.formData();
 
     const translationType = getStringField(formData, 'translationType', 20);
