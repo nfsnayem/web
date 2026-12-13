@@ -108,13 +108,19 @@ export const POST: APIRoute = async ({ request }) => {
     const resendApiKey = env.RESEND_API_KEY?.trim();
     if (!resendApiKey) {
       console.error('Quote email service is not configured.');
-      return Response.json({ error: 'Unable to submit your quote right now.' }, { status: 500 });
+      return Response.json(
+        { error: 'Email service is not configured.', code: 'EMAIL_SERVICE_NOT_CONFIGURED' },
+        { status: 500 }
+      );
     }
 
     const recipientEmail = (env.RECIPIENT_EMAIL?.trim() || 'hello@legaldocs.bd');
     if (!EMAIL_REGEX.test(recipientEmail)) {
       console.error('Quote recipient email configuration is invalid.');
-      return Response.json({ error: 'Unable to submit your quote right now.' }, { status: 500 });
+      return Response.json(
+        { error: 'Email recipient is not configured correctly.', code: 'EMAIL_RECIPIENT_INVALID' },
+        { status: 500 }
+      );
     }
 
     const randomNum = Math.floor(10000 + Math.random() * 89999);
@@ -172,16 +178,28 @@ export const POST: APIRoute = async ({ request }) => {
       specialNotes,
     });
 
-    const resend = new Resend(resendApiKey);
-    const { data, error } = await resend.emails.send({
-      from: 'LegalDocs.bd <noreply@legaldocs.bd>',
-      to: [recipientEmail],
-      replyTo: email,
-      subject,
-      text,
-      html,
-      attachments: emailAttachments,
-    });
+    let data: { id: string } | null;
+    let error: { name: string; message: string } | null;
+    try {
+      const resend = new Resend(resendApiKey);
+      const result = await resend.emails.send({
+        from: 'LegalDocs.bd <noreply@legaldocs.bd>',
+        to: [recipientEmail],
+        replyTo: email,
+        subject,
+        text,
+        html,
+        attachments: emailAttachments,
+      });
+      data = result.data;
+      error = result.error;
+    } catch (sendError) {
+      console.error('Resend transport failed:', sendError instanceof Error ? sendError.name : 'UnknownError');
+      return Response.json(
+        { error: 'Email delivery service is unavailable.', code: 'EMAIL_SERVICE_UNAVAILABLE' },
+        { status: 502 }
+      );
+    }
 
     if (error) {
       console.error('Quote email rejected:', error.name, error.message);
@@ -209,7 +227,7 @@ export const POST: APIRoute = async ({ request }) => {
   } catch (error) {
     console.error('Quote submission failed:', error instanceof Error ? error.name : 'UnknownError');
     return Response.json(
-      { error: 'Unable to submit your quote right now.' },
+      { error: 'Unable to process the quote request.', code: 'QUOTE_REQUEST_FAILED' },
       { status: 500 }
     );
   }
