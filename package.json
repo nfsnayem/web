@@ -9,12 +9,11 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "postbuild": "node scripts/prepare-workers-output.mjs",
     "preview": "astro build && wrangler dev",
     "deploy": "astro build && wrangler deploy",
     "cf-typegen": "wrangler types",
-    "check": "astro check",
-    "lint": "eslint .",
-    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\""
+    "check": "astro check"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",
@@ -29,8 +28,7 @@
     "react-dom": "^19.2.1",
     "react-phone-number-input": "^3.4.18",
     "resend": "^6.44.0",
-    "tailwind-merge": "^3.3.1",
-    "wrangler": "^4.125.0"
+    "tailwind-merge": "^3.3.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
@@ -39,10 +37,8 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "9.39.1",
-    "eslint-plugin-astro": "^1.5.0",
     "tailwindcss": "4.1.11",
     "typescript": "5.9.3",
-    "typescript-eslint": "^8.75.0"
+    "wrangler": "^4.125.0"
   }
 }
